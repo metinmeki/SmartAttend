@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if course else 'New' }} course{% endblock %}
+{% block content %}
+<h1>{{ 'Edit course' if course else 'New course' }}</h1>
+<div class="card narrow">
+  <form method="post">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>Course code<input name="code" value="{{ course.code if course else '' }}" placeholder="CS301" required></label>
+    <label>Course name<input name="name" value="{{ course.name if course else '' }}" placeholder="Artificial Intelligence" required></label>
+    <label>Teacher
+      <select name="teacher_id">
+        <option value="">— none —</option>
+        {% for t in teachers %}
+        <option value="{{ t.id }}" {% if course and course.teacher_id == t.id %}selected{% endif %}>{{ t.full_name }} ({{ t.role }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <div class="actions">
+      <button class="btn primary">Save</button>
+      <a class="btn" href="{{ url_for('courses.view_course', course_id=course.id) if course else url_for('courses.list_courses') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

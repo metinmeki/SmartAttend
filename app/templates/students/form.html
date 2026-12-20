@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if student else 'Add' }} student{% endblock %}
+{% block content %}
+<h1>{{ 'Edit student' if student else 'Add student' }}</h1>
+<div class="card narrow">
+  <form method="post">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>Student ID<input name="student_code" value="{{ student.student_code if student else '' }}" required></label>
+    <label>Full name<input name="full_name" value="{{ student.full_name if student else '' }}" required></label>
+    <label>Email (optional)<input type="email" name="email" value="{{ student.email or '' if student else '' }}"></label>
+    {% if courses %}
+    <fieldset>
+      <legend>Courses</legend>
+      {% for c in courses %}
+      <label class="check"><input type="checkbox" name="courses" value="{{ c.id }}" {% if student and c in student.courses %}checked{% endif %}> {{ c.code }} — {{ c.name }}</label>
+      {% endfor %}
+    </fieldset>
+    {% endif %}
+    <label class="check consent"><input type="checkbox" name="consent" {% if student and student.consent %}checked{% endif %}>
+      The student agrees to register their face for attendance. Only a numeric face signature is stored, not the photo.
+      {% if student and student.faces %}<strong>Unticking this deletes the registered face data.</strong>{% endif %}</label>
+    <div class="actions">
+      <button class="btn primary">Save</button>
+      <a class="btn" href="{{ url_for('students.view_student', student_id=student.id) if student else url_for('students.list_students') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

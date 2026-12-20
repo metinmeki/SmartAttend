@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Students</h1>
+  {% if current_user.is_admin %}
+  <div class="actions" style="margin:0">
+    <a class="btn primary" href="{{ url_for('students.new_student') }}">+ Add student</a>
+    <a class="btn" href="{{ url_for('students.import_students') }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Import CSV
+    </a>
+  </div>
+  {% endif %}
+</div>
+<form class="search" method="get">
+  <input name="q" value="{{ q }}" placeholder="Search by name or student ID">
+  <button class="btn">Search</button>
+</form>
+<div class="card">
+  {% if students %}
+  <table class="cards">
+    <tr><th>Student ID</th><th>Name</th><th>Courses</th><th>Face samples</th><th>Consent</th><th></th></tr>
+    {% for s in students %}
+    <tr>
+      <td data-label="Student ID">{{ s.student_code }}</td>
+      <td data-label="Name"><a href="{{ url_for('students.view_student', student_id=s.id) }}">{{ s.full_name }}</a></td>
+      <td data-label="Courses">{{ s.courses|map(attribute='code')|join(', ') or '—' }}</td>
+      <td data-label="Face samples">{% if s.faces %}<span class="badge ok">{{ s.faces|length }} registered</span>{% else %}<span class="badge warn">Not registered</span>{% endif %}</td>
+      <td data-label="Consent">{{ 'Yes' if s.consent else 'No' }}</td>
+      <td class="right">{% if current_user.is_admin %}<a class="btn small" href="{{ url_for('students.enroll', student_id=s.id) }}">Register face</a>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+    <p>No students found.</p>
+    {% if current_user.is_admin and not q %}<a class="btn primary" href="{{ url_for('students.new_student') }}">Add first student</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

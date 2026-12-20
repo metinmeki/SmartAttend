@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}{{ course.code }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ course.code }} — {{ course.name }}</h1>
+    <p class="muted">Teacher: {{ course.teacher.full_name if course.teacher else '—' }} · {{ course.students|length }} students</p>
+  </div>
+  <div class="actions">
+    <a class="btn primary" href="{{ url_for('attendance.take', course_id=course.id) }}">Take attendance</a>
+    <a class="btn" href="{{ url_for('reports.course_report', course_id=course.id) }}">Report</a>
+    {% if current_user.is_admin %}
+    <a class="btn" href="{{ url_for('courses.edit_course', course_id=course.id) }}">Edit</a>
+    <form method="post" action="{{ url_for('courses.delete_course', course_id=course.id) }}" data-confirm="Delete this course, all its sessions and their photos?">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn danger">Delete</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Sessions</h2>
+    {% if course.sessions %}
+    <table class="cards">
+      <tr><th>Date</th><th>Title</th><th>Present</th><th>Faces</th><th>Status</th></tr>
+      {% for s in course.sessions %}
+      <tr>
+        <td data-label="Date"><a href="{{ url_for('attendance.review', session_id=s.id) }}">{{ s.date }}</a></td>
+        <td data-label="Title">{{ s.title or '—' }}</td>
+        <td data-label="Present">{{ s.present_count }} / {{ s.records|length }}</td>
+        <td data-label="Faces">{{ s.faces_detected }}{% if s.unknown_faces %} <small class="muted">({{ s.unknown_faces }} unknown)</small>{% endif %}</td>
+        <td data-label="Status">{% if s.confirmed %}<span class="badge ok">Confirmed</span>{% else %}<span class="badge warn">Needs review</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <p>No sessions yet.</p>
+      <a class="btn primary" href="{{ url_for('attendance.take', course_id=course.id) }}">Take first attendance</a>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Enrolled students</h2>
+    {% if course.students %}
+    <form method="post" action="{{ url_for('courses.update_students', course_id=course.id) }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="remove">
+      <table>
+        <tr>{% if current_user.is_admin %}<th></th>{% endif %}<th>ID</th><th>Name</th><th>Face</th></tr>
+        {% for s in course.students %}
+        <tr>
+          {% if current_user.is_admin %}<td><input type="checkbox" name="student_ids" value="{{ s.id }}"></td>{% endif %}
+          <td>{{ s.student_code }}</td>
+          <td><a href="{{ url_for('students.view_student', student_id=s.id) }}">{{ s.full_name }}</a></td>
+          <td>{% if s.faces %}<span class="badge ok">{{ s.faces|length }}</span>{% else %}<span class="badge warn">None</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </table>
+      {% if current_user.is_admin %}<button class="btn small danger">Remove selected</button>{% endif %}
+    </form>
+    {% else %}
+    <div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      <p>No students enrolled yet.</p>
+    </div>
+    {% endif %}
+
+    {% if current_user.is_admin and not_enrolled %}
+    <h3>Add students</h3>
+    <form method="post" action="{{ url_for('courses.update_students', course_id=course.id) }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="add">
+      <div class="checklist">
+        {% for s in not_enrolled %}
+        <label class="check"><input type="checkbox" name="student_ids" value="{{ s.id }}"> {{ s.student_code }} — {{ s.full_name }}</label>
+        {% endfor %}
+      </div>
+      <button class="btn small primary">Add selected</button>
+    </form>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

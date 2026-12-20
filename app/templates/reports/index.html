@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Reports</h1>
+</div>
+<div class="card">
+  {% if courses %}
+  <table class="cards">
+    <tr><th>Course</th><th>Students</th><th>Confirmed sessions</th><th></th></tr>
+    {% for c in courses %}
+    <tr>
+      <td data-label="Course">{{ c.code }} — {{ c.name }}</td>
+      <td data-label="Students">{{ c.students|length }}</td>
+      <td data-label="Confirmed sessions">{{ c.sessions|selectattr('confirmed')|list|length }}</td>
+      <td class="right">
+        <a class="btn small" href="{{ url_for('reports.course_report', course_id=c.id) }}">View</a>
+        <a class="btn small" href="{{ url_for('reports.export', course_id=c.id, fmt='xlsx') }}">Excel</a>
+        <a class="btn small" href="{{ url_for('reports.export', course_id=c.id, fmt='csv') }}">CSV</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    <p>No courses to report on yet.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Welcome, {{ current_user.full_name }}</h1>
+  <a class="btn primary" href="{{ url_for('attendance.take') }}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+    Take attendance
+  </a>
+</div>
+
+{% if not models_ok %}
+<div class="alert alert-danger">
+  Face models are not installed. Stop the server and run <code>python download_models.py</code>.
+  <button type="button" class="alert-close" onclick="this.parentElement.remove()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+</div>
+{% endif %}
+
+<div class="stats">
+  <div class="stat">
+    <div class="stat-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+    </div>
+    <div class="stat-body">
+      <span>{{ stats.students }}</span>
+      <small>Students</small>
+    </div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+    </div>
+    <div class="stat-body">
+      <span>{{ stats.enrolled_faces }}</span>
+      <small>Faces registered</small>
+    </div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+    </div>
+    <div class="stat-body">
+      <span>{{ stats.courses }}</span>
+      <small>{{ 'Courses' if current_user.is_admin else 'My courses' }}</small>
+    </div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
+    </div>
+    <div class="stat-body">
+      <span>{{ stats.sessions }}</span>
+      <small>Sessions taken</small>
+    </div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>{{ 'Courses' if current_user.is_admin else 'My courses' }}</h2>
+    {% if courses %}
+    <table class="cards">
+      <tr><th>Code</th><th>Name</th><th>Students</th><th></th></tr>
+      {% for c in courses %}
+      <tr>
+        <td data-label="Code"><a href="{{ url_for('courses.view_course', course_id=c.id) }}">{{ c.code }}</a></td>
+        <td data-label="Name">{{ c.name }}</td>
+        <td data-label="Students">{{ c.students|length }}</td>
+        <td class="right"><a class="btn small" href="{{ url_for('attendance.take', course_id=c.id) }}">Take</a></td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      <p>No courses yet.{% if current_user.is_admin %} <a href="{{ url_for('courses.new_course') }}">Create one</a>.{% endif %}</p>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Recent sessions</h2>
+    {% if recent %}
+    <table class="cards">
+      <tr><th>Date</th><th>Course</th><th>Present</th><th>Status</th></tr>
+      {% for s in recent %}
+      <tr>
+        <td data-label="Date"><a href="{{ url_for('attendance.review', session_id=s.id) }}">{{ s.date }}</a></td>
+        <td data-label="Course">{{ s.course.code }}</td>
+        <td data-label="Present">{{ s.present_count }} / {{ s.records|length }}</td>
+        <td data-label="Status">{% if s.confirmed %}<span class="badge ok">Confirmed</span>{% else %}<span class="badge warn">Needs review</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <p>No attendance taken yet.</p>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

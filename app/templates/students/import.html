@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Import students{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Import students</h1>
+    <p class="muted">Add multiple students at once by uploading a CSV file.</p>
+  </div>
+  <a class="btn" href="{{ url_for('students.list_students') }}">← Back to students</a>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Upload CSV</h2>
+    <form method="post" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label>CSV file
+        <input type="file" name="csv_file" accept=".csv" required>
+      </label>
+      <p class="muted small">Existing students (matched by student ID) are skipped — no duplicates will be created.</p>
+      <button class="btn primary">Import students</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>CSV format</h2>
+    <p class="muted small" style="margin-bottom:10px">
+      Required columns: <code>student_code</code>, <code>full_name</code><br>
+      Optional: <code>email</code>, <code>consent</code> (yes / no), <code>courses</code> (semicolon-separated course codes)
+    </p>
+    <pre style="background:#f4f5f8; border-radius:8px; padding:14px; font-size:12.5px; overflow-x:auto; margin:0; border:1px solid var(--line)">student_code,full_name,email,consent,courses
+S001,Ahmed Ali,ahmed@uni.edu,yes,CS301;CS302
+S002,Sara Hassan,,yes,CS301
+S003,Omar Hasan,,,</pre>
+    <a class="btn small" href="{{ url_for('students.import_template_students') }}" style="margin-top:14px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Download template
+    </a>
+  </section>
+</div>
+{% endblock %}

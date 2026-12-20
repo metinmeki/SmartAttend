@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Register face{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Register face — {{ student.full_name }}</h1>
+    <p class="muted">ID {{ student.student_code }} · {{ student.faces|length }} face sample(s) registered</p>
+  </div>
+  <a class="btn" href="{{ url_for('students.view_student', student_id=student.id) }}">Done</a>
+</div>
+
+{% if not student.consent %}
+<div class="alert alert-warning">This student has not given consent yet. <a href="{{ url_for('students.edit_student', student_id=student.id) }}">Edit the student</a> to record consent first.</div>
+{% endif %}
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Add photos</h2>
+    <p class="muted">Use 3–5 clear photos: face the camera, good light, one with glasses/hijab if the student wears them. If a photo has several people, the biggest face is used.</p>
+    <form method="post" enctype="multipart/form-data" id="enroll-form">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label>Choose photos<input type="file" name="photos" accept="image/*" multiple data-camera-target></label>
+      <div class="camera" data-camera data-check-face-url="{{ url_for('students.check_face', student_id=student.id) }}">
+        <video autoplay playsinline muted></video>
+        <div class="actions">
+          <button type="button" class="btn" data-camera-start>Open camera</button>
+          <button type="button" class="btn" data-camera-snap disabled>Capture photo</button>
+        </div>
+        <div class="thumbs" data-camera-thumbs></div>
+      </div>
+      <button class="btn primary">Register face</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>Registered samples</h2>
+    {% if student.faces %}
+    <table>
+      <tr><th>#</th><th>Quality</th><th>Added</th></tr>
+      {% for f in student.faces %}
+      {% set q = f.quality or 0 %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>
+          {% if q >= 0.9 %}<span class="badge ok">Excellent</span>
+          {% elif q >= 0.75 %}<span class="badge ok">Good</span>
+          {% elif q >= 0.6 %}<span class="badge warn">Fair</span>
+          {% else %}<span class="badge danger">Poor — retake</span>{% endif %}
+          <small class="muted">({{ '%.2f'|format(q) }})</small>
+        </td>
+        <td>{{ f.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    <form method="post" action="{{ url_for('students.clear_faces', student_id=student.id) }}" data-confirm="Remove all face samples for this student?">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn danger small">Remove all samples</button>
+    </form>
+    {% else %}
+    <div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      <p>No face samples yet — use the camera or upload photos.</p>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

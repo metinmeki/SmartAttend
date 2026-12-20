@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Error {{ error.code }}{% endblock %}
+{% block content %}
+<div class="card narrow center">
+  <h1>{{ error.code }}</h1>
+  <p>{% if error.code == 403 %}You don't have permission to open this page.
+     {% elif error.code == 404 %}Page not found.
+     {% elif error.code == 413 %}The upload is too large. Use fewer or smaller photos.
+     {% else %}{{ error.description }}{% endif %}</p>
+  <a class="btn" href="{{ url_for('main.dashboard') }}">Back to dashboard</a>
+</div>
+{% endblock %}

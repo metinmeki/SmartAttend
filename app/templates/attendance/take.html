@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Take attendance{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Take attendance</h1>
+</div>
+
+<div class="steps">
+  <div class="step active">
+    <div class="step-num">1</div>
+    <div class="step-label">Set up</div>
+  </div>
+  <div class="step-line"></div>
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-label">Capture</div>
+  </div>
+  <div class="step-line"></div>
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-label">Review</div>
+  </div>
+</div>
+
+{% if not courses %}
+<div class="card">
+  <div class="empty-state">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+    <p>You have no courses assigned yet.</p>
+    {% if current_user.is_admin %}<a class="btn primary" href="{{ url_for('courses.new_course') }}">Create a course</a>{% endif %}
+  </div>
+</div>
+{% else %}
+<div class="grid-2">
+  <section class="card">
+    <form method="post" enctype="multipart/form-data" id="take-form">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+      <label>Course(s)
+        <div class="checklist" style="max-height:220px">
+          {% for c in courses %}
+          <label class="check">
+            <input type="checkbox" name="course_id" value="{{ c.id }}"
+              {% if selected == c.id or (loop.first and not selected) %}checked{% endif %}>
+            <span>
+              <strong>{{ c.code }}</strong> — {{ c.name }}
+              <small class="muted">({{ c.students|length }} students)</small>
+            </span>
+          </label>
+          {% endfor %}
+        </div>
+        <div class="actions" style="margin-top:8px; margin-bottom:0">
+          <button type="button" class="btn small" data-check-all="course_id">Select all</button>
+          <button type="button" class="btn small" data-uncheck-all="course_id">Deselect all</button>
+        </div>
+      </label>
+
+      <div class="row" style="margin-top:14px">
+        <label>Date<input type="date" name="date" value="{{ today }}"></label>
+        <label>Title (optional)<input name="title" placeholder="Lecture 5"></label>
+      </div>
+
+      <label>Classroom photos<input type="file" name="photos" accept="image/*" multiple data-camera-target></label>
+      <div class="camera" data-camera>
+        <video autoplay playsinline muted></video>
+        <div class="actions">
+          <button type="button" class="btn" data-camera-start>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Open camera
+          </button>
+          <button type="button" class="btn" data-camera-snap disabled>Capture photo</button>
+        </div>
+        <div class="thumbs" data-camera-thumbs></div>
+        <p class="muted small">Take 1–3 photos. Tap a photo to remove it.</p>
+      </div>
+      <div class="actions">
+        <button class="btn primary" name="mode" value="face" data-loading="Recognising faces…">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          Recognise &amp; mark attendance
+        </button>
+        <button class="btn" name="mode" value="manual" formnovalidate>Mark manually</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card tips">
+    <h2>Tips for best results</h2>
+    <ul>
+      <li>Take <strong>2–3 photos</strong> from the front (left, centre, right). A student found in any photo is marked present.</li>
+      <li>You can select <strong>multiple courses</strong> — the photo is processed once for all of them.</li>
+      <li>Use <strong>good lighting</strong>; ask students to look up for a second.</li>
+      <li>You will <strong>review the result</strong> before saving — mistakes can be corrected.</li>
+    </ul>
+  </section>
+</div>
+{% endif %}
+{% endblock %}

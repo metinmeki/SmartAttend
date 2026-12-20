@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ student.full_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ student.full_name }}</h1>
+    <p class="muted">ID {{ student.student_code }}{% if student.email %} · {{ student.email }}{% endif %}</p>
+  </div>
+  {% if current_user.is_admin %}
+  <div class="actions">
+    <a class="btn" href="{{ url_for('students.enroll', student_id=student.id) }}">Register face ({{ student.faces|length }})</a>
+    <a class="btn" href="{{ url_for('students.edit_student', student_id=student.id) }}">Edit</a>
+    <form method="post" action="{{ url_for('students.delete_student', student_id=student.id) }}" data-confirm="Delete this student, all their records and every class photo showing their name?">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn danger">Delete</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+<div class="card">
+  <h2>Attendance by course</h2>
+  {% if per_course %}
+  <table class="cards">
+    <tr><th>Course</th><th>Sessions</th><th>Present</th><th>Attendance</th></tr>
+    {% for row in per_course %}
+    <tr>
+      <td data-label="Course">{{ row.course.code }} — {{ row.course.name }}</td>
+      <td data-label="Sessions">{{ row.total }}</td><td data-label="Present">{{ row.present }}</td>
+      <td data-label="Attendance">{% if row.percent is none %}—{% else %}
+        <div class="bar"><div style="width: {{ row.percent }}%"></div></div> {{ row.percent }}%{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">Not enrolled in any course.</p>{% endif %}
+</div>
+{% endblock %}

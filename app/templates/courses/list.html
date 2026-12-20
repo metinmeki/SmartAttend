@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Courses{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ 'Courses' if current_user.is_admin else 'My courses' }}</h1>
+  {% if current_user.is_admin %}<a class="btn primary" href="{{ url_for('courses.new_course') }}">+ New course</a>{% endif %}
+</div>
+<div class="card">
+  {% if courses %}
+  <table class="cards">
+    <tr><th>Code</th><th>Name</th><th>Teacher</th><th>Students</th><th>Sessions</th><th></th></tr>
+    {% for c in courses %}
+    <tr>
+      <td data-label="Code"><a href="{{ url_for('courses.view_course', course_id=c.id) }}">{{ c.code }}</a></td>
+      <td data-label="Name">{{ c.name }}</td>
+      <td data-label="Teacher">{{ c.teacher.full_name if c.teacher else '—' }}</td>
+      <td data-label="Students">{{ c.students|length }}</td>
+      <td data-label="Sessions">{{ c.sessions|length }}</td>
+      <td class="right"><a class="btn small" href="{{ url_for('attendance.take', course_id=c.id) }}">Take attendance</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+    <p>No courses yet.</p>
+    {% if current_user.is_admin %}<a class="btn primary" href="{{ url_for('courses.new_course') }}">Create a course</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

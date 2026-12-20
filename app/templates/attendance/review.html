@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Review attendance{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ sess.course.code }} · {{ sess.date }}{% if sess.title %} · {{ sess.title }}{% endif %}</h1>
+    <p class="muted">
+      {% if total > 1 %}
+        <span class="badge primary">Course {{ current_pos }} of {{ total }}</span> &nbsp;·&nbsp;
+      {% endif %}
+      {% if sess.photos %}{{ sess.faces_detected }} face(s) detected, {{ sess.unknown_faces }} unknown, {{ sess.processing_seconds }}s · {% endif %}
+      {{ sess.present_count }} of {{ records|length }} present ·
+      {% if sess.confirmed %}<span class="badge ok">Confirmed</span>{% else %}<span class="badge warn">Needs review</span>{% endif %}
+    </p>
+  </div>
+  <form method="post" action="{{ url_for('attendance.delete_session', session_id=sess.id) }}" data-confirm="Delete this session?">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn danger">Delete session</button>
+  </form>
+</div>
+
+<div class="steps">
+  <div class="step done">
+    <div class="step-num">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <div class="step-label">Set up</div>
+  </div>
+  <div class="step-line done"></div>
+  <div class="step done">
+    <div class="step-num">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <div class="step-label">Capture</div>
+  </div>
+  <div class="step-line done"></div>
+  <div class="step active">
+    <div class="step-num">{{ current_pos if total > 1 else '3' }}</div>
+    <div class="step-label">Review{% if total > 1 %} ({{ current_pos }}/{{ total }}){% endif %}</div>
+  </div>
+</div>
+
+<div class="grid-review">
+  {% if sess.photos %}
+  <section class="card photos">
+    <h2>Recognised faces</h2>
+    <p class="muted small"><span class="dot green"></span> recognised &nbsp;<span class="dot orange"></span> unknown</p>
+    {% for p in sess.photos %}
+    <a href="{{ url_for('main.uploaded_file', filename=p.filename) }}" data-zoom>
+      <img src="{{ url_for('main.uploaded_file', filename=p.filename) }}" alt="Classroom photo {{ loop.index }}">
+    </a>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  <section class="card">
+    <h2>Attendance list — {{ sess.course.name }}</h2>
+    <form method="post">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="actions">
+        <button type="button" class="btn small" data-check-all="present">All present</button>
+        <button type="button" class="btn small" data-uncheck-all="present">All absent</button>
+      </div>
+      <table class="review-list">
+        <tr><th>Present</th><th>Student</th><th>Match score</th><th>Method</th></tr>
+        {% for r in records %}
+        {% set sc = r.similarity %}
+        <tr class="{{ 'row-present' if r.status == 'present' else 'row-absent' }}">
+          <td data-label="Present"><input type="checkbox" name="present" value="{{ r.student_id }}" aria-label="{{ r.student.full_name }} present" {% if r.status == 'present' %}checked{% endif %}></td>
+          <td data-label="Student">
+            <span class="dot {{ 'green' if r.status == 'present' else 'orange' }}"></span>
+            {{ r.student.full_name }} <small class="muted">{{ r.student.student_code }}</small>
+            {% if not r.student.faces %}<span class="badge warn">no face</span>{% endif %}
+          </td>
+          <td data-label="Match score">
+            {% if sc is not none %}
+              {% if sc >= threshold %}<span class="score-chip ok">{{ '%.2f'|format(sc) }}</span>
+              {% elif sc >= threshold - 0.08 %}<span class="score-chip warn" title="Close to threshold">{{ '%.2f'|format(sc) }} ⚠</span>
+              {% else %}<span class="score-chip muted">{{ '%.2f'|format(sc) }}</span>{% endif %}
+            {% else %}—{% endif %}
+          </td>
+          <td data-label="Method"><span class="badge {{ 'ok' if r.method == 'auto' else '' }}">{{ r.method }}</span></td>
+        </tr>
+        {% endfor %}
+      </table>
+      <p class="muted small" style="margin-top:10px">
+        Threshold: {{ threshold }} &nbsp;·&nbsp;
+        <span class="score-chip ok">green</span> confident &nbsp;
+        <span class="score-chip warn">yellow ⚠</span> borderline &nbsp;
+        <span class="score-chip muted">grey</span> no match
+      </p>
+      {% set remaining_after = total - current_pos %}
+      <div class="sticky-save"><button class="btn primary">
+        {% if remaining_after > 0 %}
+          Confirm &amp; save → next course ({{ remaining_after }} left)
+        {% else %}
+          {{ 'Update attendance' if sess.confirmed else 'Confirm & save attendance' }}
+        {% endif %}
+      </button></div>
+    </form>
+  </section>
+</div>
+{% endblock %}

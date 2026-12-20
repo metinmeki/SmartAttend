@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Users</h1>
+  <div class="actions" style="margin:0">
+    <a class="btn primary" href="{{ url_for('users.new_user') }}">+ New user</a>
+    <a class="btn" href="{{ url_for('users.import_users') }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Import CSV
+    </a>
+  </div>
+</div>
+<div class="card">
+  <table class="cards">
+    <tr><th>Username</th><th>Name</th><th>Role</th><th>Courses</th><th></th></tr>
+    {% for u in users %}
+    <tr>
+      <td data-label="Username">{{ u.username }}</td><td data-label="Name">{{ u.full_name }}</td>
+      <td data-label="Role"><span class="badge {{ 'ok' if u.role == 'admin' else '' }}">{{ u.role }}</span></td>
+      <td data-label="Courses">{{ u.courses|map(attribute='code')|join(', ') or '—' }}</td>
+      <td class="right">
+        <a class="btn small" href="{{ url_for('users.edit_user', user_id=u.id) }}">Edit</a>
+        {% if u.id != current_user.id %}
+        <form method="post" action="{{ url_for('users.delete_user', user_id=u.id) }}" class="inline" data-confirm="Delete user {{ u.username }}?">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn small danger">Delete</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

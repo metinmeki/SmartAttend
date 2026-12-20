@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Report {{ course.code }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Attendance report — {{ course.code }}</h1>
+    <p class="muted">{{ course.name }} · {{ sessions|length }} confirmed session(s) · warning below {{ min_pct }}%</p>
+  </div>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('reports.export', course_id=course.id, fmt='xlsx') }}">Export Excel</a>
+    <a class="btn" href="{{ url_for('reports.export', course_id=course.id, fmt='csv') }}">Export CSV</a>
+    <button class="btn" onclick="window.print()">Print</button>
+  </div>
+</div>
+<div class="card scroll-x">
+  {% if rows %}
+  <table class="report">
+    <tr>
+      <th>ID</th><th>Name</th>
+      {% for s in sessions %}<th class="center" title="{{ s.title or '' }}">{{ s.date.strftime('%d/%m') }}</th>{% endfor %}
+      <th>Present</th><th>Absent</th><th>Attendance</th>
+    </tr>
+    {% for r in rows %}
+    <tr class="{{ 'row-warning' if r.warning }}">
+      <td>{{ r.student.student_code }}</td>
+      <td><a href="{{ url_for('students.view_student', student_id=r.student.id) }}">{{ r.student.full_name }}</a></td>
+      {% for m in r.marks %}
+      <td class="center">{% if m == 'present' %}<span class="mark p">P</span>{% elif m == 'absent' %}<span class="mark a">A</span>{% else %}–{% endif %}</td>
+      {% endfor %}
+      <td>{{ r.present }}</td><td>{{ r.absent }}</td>
+      <td>{% if r.percent is none %}—{% else %}{{ r.percent }}%{% if r.warning %} <span class="badge danger">Below {{ min_pct }}%</span>{% endif %}{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">No students in this course.</p>{% endif %}
+</div>
+{% endblock %}

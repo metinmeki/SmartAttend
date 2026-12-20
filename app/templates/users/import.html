@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Import staff{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Import staff</h1>
+    <p class="muted">Add multiple teacher or admin accounts at once by uploading a CSV file.</p>
+  </div>
+  <a class="btn" href="{{ url_for('users.list_users') }}">← Back to users</a>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Upload CSV</h2>
+    <form method="post" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label>CSV file
+        <input type="file" name="csv_file" accept=".csv" required>
+      </label>
+      <p class="muted small">Existing usernames are skipped — no duplicates will be created. Passwords must be at least 6 characters.</p>
+      <button class="btn primary">Import staff</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>CSV format</h2>
+    <p class="muted small" style="margin-bottom:10px">
+      Required columns: <code>username</code>, <code>full_name</code>, <code>password</code><br>
+      Optional: <code>role</code> — <code>teacher</code> (default) or <code>admin</code>
+    </p>
+    <pre style="background:#f4f5f8; border-radius:8px; padding:14px; font-size:12.5px; overflow-x:auto; margin:0; border:1px solid var(--line)">username,full_name,role,password
+teacher1,Dr. Ali Ahmed,teacher,temp1234
+teacher2,Ms. Sara Hassan,teacher,temp1234
+admin2,Department Admin,admin,temp1234</pre>
+    <a class="btn small" href="{{ url_for('users.import_template_users') }}" style="margin-top:14px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Download template
+    </a>
+  </section>
+</div>
+{% endblock %}
