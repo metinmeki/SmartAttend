@@ -41,12 +41,25 @@ The app asks you to choose a new password at the first login. After 5 wrong pass
 SmartAttend is a **Progressive Web App (PWA)**: it is installed from the browser, without an app store.
 
 1. Start the server with `python run.py`. The computer must stay on and online.
-2. In a second terminal, create an https link: `ngrok http 5001` (needs a free ngrok account). Phones only allow the live camera on https.
-3. Open the https link on the phone:
+2. Install **cloudflared**, Cloudflare's free tunnel program. No account is needed.
+   * macOS with Homebrew: `brew install cloudflared`
+   * Windows: `winget install --id Cloudflare.cloudflared`
+   * Others: download it from the [cloudflared releases page](https://github.com/cloudflare/cloudflared/releases/latest)
+3. In a second terminal, create an https link. Phones only allow the live camera on https.
+
+   ```bash
+   cloudflared tunnel --url http://localhost:5001
+   ```
+
+   If you downloaded the file yourself, use its path, e.g. `~/Downloads/cloudflared tunnel --url http://localhost:5001`.
+4. Copy the link ending in `.trycloudflare.com` that the terminal prints. If it does not open at once, wait a minute and try again.
+5. Open the link on the phone:
    * **iPhone (Safari):** Share → **Add to Home Screen**
    * **Android (Chrome):** menu ⋮ → **Install app** / **Add to Home screen**
 
-The icon remembers the link it was installed from. If the link changes, install it again. Class photos travel through the tunnel service, and anyone with the link can reach the login page, so stop the tunnel when you are done.
+The link **changes every time the tunnel starts**, and the icon only works with the link it was installed from, so delete the old icon and install the app again from the new link.
+
+Class photos travel through Cloudflare, and anyone with the link can reach the login page. Change the default admin password before starting the tunnel, and press **Ctrl+C** in its terminal when you are done.
 
 For development, `FLASK_DEBUG=1 python run.py` turns debug mode on (only reachable from your own computer). `PORT=8000` changes the port.
 
